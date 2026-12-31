@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Новогодняя ночь</title>
+<meta name="claude:search" content="Новогодний обратный отсчёт с перекидными цифрами, снегом и салютом в полночь. Есть звук, полный экран и репетиция финала.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--gold:#ffd77a;--ice:#dbe7ff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#05041a;color:var(--ice);font-family:"Playfair Display",Georgia,serif}
+.layer{position:fixed;inset:0;pointer-events:none}
+#sky{background:radial-gradient(120% 70% at 50% 100%,#4a1d78 0,#181452 45%,#05041a 100%)}
+canvas{width:100%;height:100%}
+#pulse{background:radial-gradient(circle,#ffb34755,transparent 65%);opacity:0}
+.beat{animation:beat .9s ease-out}@keyframes beat{15%{opacity:1}}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;padding:12px;text-align:center;animation:intro 2s ease-out;transition:opacity .4s}
+@keyframes intro{from{opacity:0;transform:scale(.85);filter:blur(12px)}}
+h1{font-size:clamp(26px,8vw,54px);color:var(--gold);text-shadow:0 0 24px #ffb34799}
+#clock{display:grid;grid-template-columns:repeat(4,1fr);gap:2vw;width:min(100%,640px);padding:18px 8px;border-radius:24px;background:#ffffff0d;border:1px solid #ffffff26;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 20px 60px #0008;--g:.35}
+.f{position:relative;height:clamp(76px,24vw,150px);font:700 clamp(36px,12.5vw,82px)/1 Oswald,Impact,sans-serif;perspective:300px;filter:drop-shadow(0 0 calc(var(--g)*26px) #ffc45c)}
+.f i{position:absolute;left:0;right:0;height:50%;overflow:hidden;font-style:normal;background:#211b55;border-radius:10px 10px 0 0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.f i b{position:absolute;left:0;right:0;height:200%;display:flex;align-items:center;justify-content:center;color:#fff3d4}
+.f i:nth-child(even){top:50%;background:#17123f;border-radius:0 0 10px 10px;border-top:1px solid #000}
+.f i:nth-child(even) b{bottom:0}
+.f i:nth-child(3){transform-origin:bottom;transform:rotateX(-90deg)}
+.f i:nth-child(4){transform-origin:top}
+.flip i:nth-child(3){animation:a .25s ease-in forwards}
+.flip i:nth-child(4){transform:rotateX(90deg);animation:b .25s .25s ease-out forwards}
+@keyframes a{from{transform:none}to{transform:rotateX(-90deg)}}@keyframes b{to{transform:none}}
+small{display:block;margin-top:8px;font-size:clamp(11px,3.2vw,15px)}
+#big{display:flex;align-items:center;justify-content:center;font:700 min(70vw,55vh)/1 Oswald,Impact,sans-serif;color:#fff6dc;text-shadow:0 0 30px var(--gold),0 0 90px #ff8a3d;opacity:0}
+#big.go{animation:num .98s ease-out}
+@keyframes num{0%{opacity:0;transform:scale(2.2)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.6)}}
+.final main{opacity:.15}.hush main,.hush #big{opacity:0;animation:none}.hush #fx,.hush #snow{opacity:.1}
+#flash{background:#fff4d0;opacity:0}.flash{animation:fl .9s ease-out}@keyframes fl{8%{opacity:.75}}
+.shake{animation:sh .8s}@keyframes sh{10%,50%{transform:translate(-9px,5px)}30%,70%{transform:translate(8px,-6px)}}
+#party{display:none;position:relative;z-index:1}
+.show #party{display:block}.show #clock,.show #title{display:none}
+#party>*{animation:up 1.4s both}
+@keyframes up{from{opacity:0;transform:translateY(30px) scale(.8)}}
+#year{font:700 clamp(96px,33vw,230px)/1.1 Oswald,Impact,sans-serif;color:var(--gold);text-shadow:0 1px #e0a94a,0 3px #c58a32,0 5px #a66d22,0 7px #805018,0 0 50px #ffb347}
+#party h2{font-size:clamp(30px,10vw,70px);color:#fff;text-shadow:0 0 16px var(--gold),0 0 40px #ff5fa2;animation-delay:.5s}
+#party p{font-size:clamp(16px,4.6vw,22px);line-height:1.6;max-width:30ch;margin:14px auto 0;animation-delay:2.5s}
+nav{position:fixed;z-index:3;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 8px}
+button{min-height:48px;padding:0 18px;border-radius:30px;border:1px solid #ffd77a66;background:#ffffff14;color:var(--ice);font:600 15px "Playfair Display",Georgia,serif}
+button[aria-pressed=true]{background:var(--gold);color:#23144a}
+#toast{position:fixed;z-index:4;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top,0px));text-align:center;font-size:14px;pointer-events:none}
+@media(orientation:landscape) and (max-height:500px){main{gap:2vh;padding-bottom:64px}.f{height:28vh;font-size:16vh}#year{font-size:30vh}}
+@media(prefers-reduced-motion:reduce){.shake,.flash{animation:none}}
+</style></head><body>
+<div class="layer" id="sky"></div><div class="layer" id="pulse"></div>
+<canvas class="layer" id="snow"></canvas><canvas class="layer" id="fx"></canvas>
+<main>
+<h1 id="title">До Нового года</h1>
+<div id="clock"></div>
+<div id="party"><div id="year"></div><h2>С Новым годом!</h2><p>Пусть в новом году будет много тепла, здоровья и счастливых встреч, а загаданное сбудется ✨</p></div>
+</main>
+<div class="layer" id="big"></div><div class="layer" id="flash"></div>
+<div id="toast" role="status"></div>
+<nav><button id="snd" aria-pressed="false">🔇 Звук выкл.</button><button id="full">⛶ Весь экран</button><button id="demo">▶ Репетиция</button></nav>
+<script>
+const $=id=>document.getElementById(id),R=Math.random,TAU=Math.PI*2,B=document.body;
+const lite=(navigator.hardwareConcurrency||4)<=4;let MAX=lite?900:1800;
+let offset=0,demo=false,show=false,target,last=null,timers=[],W,H;
+const now=()=>Date.now()+offset;
+function aim(){const d=new Date(now());target=new Date(d.getFullYear()+1,0,1).getTime()}
+
+/* перекидные часы */
+const cards=['дни','часы','минуты','секунды'].map(n=>{const w=document.createElement('div');w.innerHTML='<div class="f">'+'<i><b></b></i>'.repeat(4)+'</div><small>'+n+'</small>';$('clock').append(w);return{el:w.firstChild,v:null}});
+function set(c,v){if(c.v===v)return;const old=c.v??v,b=c.el.querySelectorAll('b');c.v=v;b[0].textContent=b[3].textContent=v;b[1].textContent=b[2].textContent=old;c.el.classList.remove('flip');void c.el.offsetWidth;c.el.classList.add('flip')}
+function restart(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+
+/* звук: синтез без файлов */
+let ac,on=false,noise;
+function tone(f,d,v=.2,delay=0,type='sine'){if(!on)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+function boom(v=.3){if(!on)return;const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type='lowpass';f.frequency.setValueAtTime(1800,t);f.frequency.exponentialRampToValueAtTime(90,t+1);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+1.2);s.connect(f).connect(g).connect(ac.destination);s.start(t)}
+$('snd').onclick=()=>{const A=window.AudioContext||window.webkitAudioContext;if(!A)return say('Звук не поддерживается');if(!ac){ac=new A;noise=ac.createBuffer(1,ac.sampleRate*1.3,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}on=!on;ac.resume();$('snd').textContent=on?'🔊 Звук вкл.':'🔇 Звук выкл.';$('snd').setAttribute('aria-pressed',on);tone(880,.5)};
+function say(t){$('toast').textContent=t;setTimeout(()=>$('toast').textContent='',4000)}
+$('full').onclick=()=>{const d=document,e=d.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen,no=()=>say('Полный экран здесь недоступен. Откройте файл в браузере или поверните телефон.');if(d.fullscreenElement||d.webkitFullscreenElement)return(d.exitFullscreen||d.webkitExitFullscreen).call(d);if(!f)return no();Promise.resolve(f.call(e)).catch(no)};
+let lock;async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+addEventListener('pointerdown',awake);
+
+/* холсты */
+const sc=$('snow').getContext('2d'),fc=$('fx').getContext('2d');
+let stars=[],snow=[],P=[],rockets=[],conf=[],waves=[];
+function size(){const r=Math.min(devicePixelRatio||1,lite?1:1.5);W=innerWidth;H=innerHeight;for(const c of[sc,fc]){c.canvas.width=W*r;c.canvas.height=H*r;c.setTransform(r,0,0,r,0,0)}stars=Array.from({length:lite?80:160},()=>[R()*W,R()*H,R()*1.4+.3,R()*TAU]);snow=Array.from({length:lite?60:130},()=>[R()*W,R()*H,R()*2+.7,R()*TAU])}
+addEventListener('resize',size);size();
+const sprites={};
+function glow(h){if(!sprites[h]){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'#fff');g.addColorStop(.25,`hsl(${h} 100% 65%)`);g.addColorStop(1,`hsl(${h} 100% 50% / 0)`);x.fillStyle=g;x.fillRect(0,0,32,32);sprites[h]=c}return sprites[h]}
+function add(x,y,vx,vy,h,life,s=7,g=60,tw=false){if(P.length<MAX)P.push({x,y,vx,vy,h,life,max:life,s,g,tw})}
+function explode(x,y){const type=R()*5|0,h=[0,45,120,190,265,320][R()*6|0],n=lite?60:110,sp=Math.min(W,H)*(.45+R()*.3);
+for(let i=0;i<n;i++){let a=i/n*TAU,v=sp,hue=h,life=1.5+R()*.6,g=60,tw=false;
+if(type==0)v*=Math.sqrt(R());          /* хризантема */
+if(type==1)v*=.85;                     /* кольцо */
+if(type==2){const k=(a*5/TAU)%1;v*=.4+.6*Math.abs(k*2-1)} /* звезда */
+if(type==3){v*=R()*.7;hue=45;life+=1.2;g=110} /* каскад */
+if(type==4){v*=R();hue=45;tw=true}     /* мерцающее золото */
+add(x,y,Math.cos(a)*v,Math.sin(a)*v,hue,life,type==3?6:8,g,tw)}
+boom(.18)}
+function launch(x=W*(.1+R()*.8)){const y=H*(.12+R()*.4),t=.8+R()*.4;rockets.push({x:x+(R()-.5)*60,y:H,vx:(R()-.5)*50,vy:(y-H)/t,t})}
+function confetti(n){for(let i=0;i<n&&conf.length<(lite?120:260);i++)conf.push([R()*W,-R()*H*.6,60+R()*110,R()*TAU,[45,48,40,320,200][R()*5|0]])}
+
+/* шоу */
+const later=(ms,f)=>timers.push(setTimeout(f,ms));
+function impact(){restart($('flash'),'flash');restart(document.querySelector('main'),'shake');waves.push({r:0});boom(.6)}
+function party(full){if(show)return;show=true;B.classList.remove('final','hush');B.classList.add('show');$('year').textContent=new Date(target).getFullYear();
+if(!demo)try{localStorage.setItem('ny',target)}catch(e){}
+if(full){impact();confetti(260);[523,659,784,1047].forEach((f,i)=>tone(f,2,.14,i*.16,'triangle'));
+ for(let i=0;i<9;i++)later(i*90,()=>explode(W*(.1+R()*.8),H*(.1+R()*.6)));
+ for(let i=0;i<70;i++)later(700+i*420,()=>{launch();if(i%3==0)launch()});
+ [8,17,26].forEach(s=>later(s*1000,()=>{impact();confetti(120);for(let i=0;i<7;i++)launch(W*(i+.5)/7)}))}
+ later(full?32000:500,function calm(){launch();later(2500+R()*2500,calm)});
+ $('demo').textContent=demo?'↺ К отсчёту':'🎆 Ещё салют'}
+function reset(){timers.forEach(clearTimeout);timers=[];P=[];rockets=[];conf=[];show=false;last=null;B.classList.remove('show','final','hush')}
+$('demo').onclick=()=>{if(demo){reset();demo=false;offset=0;$('demo').textContent='▶ Репетиция';return start()}
+ if(show){impact();for(let i=0;i<10;i++)later(i*200,()=>launch());return}
+ reset();demo=true;aim();offset=target-12000-Date.now();$('demo').textContent='↺ К отсчёту'};
+
+function tick(left){const s=Math.ceil(left/1000);
+B.classList.toggle('hush',left<=500);
+if(s===last)return;last=s;
+[s/86400|0,(s/3600|0)%24,(s/60|0)%60,s%60].forEach((v,i)=>set(cards[i],String(v).padStart(2,'0')));
+$('title').textContent=s<=60?'Последняя минута!':s<=600?'Загадывайте желание':s<=3600?'Совсем скоро чудо':'До Нового года';
+const k=s<=60?1-s/60:0;$('clock').style.setProperty('--g',.35+k);
+if(s<=60){restart($('pulse'),'beat');for(let i=0;i<10+k*40;i++)add(R()*W,H*(.5+R()*.5),0,-30-R()*90,45,1+R()*2,5,0,true)}
+B.classList.toggle('final',s<=10);
+if(s<=10){$('big').textContent=s;restart($('big'),'go');tone(440+(10-s)*55,.35,.25,0,'triangle');if(s<=5){restart($('flash'),'flash');waves.push({r:0});tone(70,.6,.5)}}
+}
+let prev=performance.now();
+function frame(t){const dt=Math.min((t-prev)/1000,.05);prev=t;
+if(!show){const left=target-now();left<=0?party(true):tick(left)}
+if(t%2000<20&&dt>.03&&MAX>500)MAX-=100;
+sc.clearRect(0,0,W,H);sc.fillStyle='#fff';
+for(const s of stars){sc.globalAlpha=.3+.7*Math.abs(Math.sin(t/900+s[3]));sc.fillRect(s[0],s[1],s[2],s[2])}
+sc.globalAlpha=.7;sc.beginPath();
+for(const f of snow){f[1]+=f[2]*22*dt;f[0]+=Math.sin(t/1200+f[3])*.3;if(f[1]>H){f[1]=-5;f[0]=R()*W}sc.moveTo(f[0],f[1]);sc.arc(f[0],f[1],f[2],0,TAU)}sc.fill();
+sc.globalAlpha=1;
+conf=conf.filter(c=>{c[1]+=c[2]*dt;c[3]+=dt*5;sc.fillStyle=`hsl(${c[4]} 95% 65%)`;sc.fillRect(c[0]+Math.sin(c[3])*14,c[1],7*Math.cos(c[3]),9);return c[1]<H});
+fc.globalCompositeOperation='destination-out';fc.fillStyle=`rgba(0,0,0,${1-Math.pow(.8,dt*60)})`;fc.fillRect(0,0,W,H);fc.globalCompositeOperation='lighter';
+rockets=rockets.filter(r=>{r.x+=r.vx*dt;r.y+=r.vy*dt;r.t-=dt;fc.drawImage(glow(45),r.x-6,r.y-6,12,12);if(r.t>0)return true;explode(r.x,r.y)});
+const drag=Math.pow(.25,dt);
+P=P.filter(p=>{p.life-=dt;if(p.life<=0)return false;p.vx*=drag;p.vy=p.vy*drag+p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;fc.globalAlpha=Math.min(1,p.life/p.max*1.6)*(p.tw?R():1);fc.drawImage(glow(p.h),p.x-p.s/2,p.y-p.s/2,p.s,p.s);return true});
+fc.globalAlpha=1;
+waves=waves.filter(w=>{w.r+=dt*Math.max(W,H)*1.3;fc.strokeStyle=`rgba(255,220,150,${Math.max(0,1-w.r/H)*.5})`;fc.lineWidth=6;fc.beginPath();fc.arc(W/2,H/2,w.r,0,TAU);fc.stroke();return w.r<H});
+requestAnimationFrame(frame)}
+/* 1 января сразу показываем праздник */
+function start(){const d=new Date();if(d.getMonth()==0&&d.getDate()==1){target=new Date(d.getFullYear(),0,1).getTime();let seen;try{seen=+localStorage.getItem('ny')===target}catch(e){}party(!seen&&d.getHours()==0&&d.getMinutes()<5)}else aim()}
+start();requestAnimationFrame(frame);
+</script></body></html>
